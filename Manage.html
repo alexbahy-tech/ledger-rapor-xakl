@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <style>
+        /* [SALIN DAN LENGKAPI CSS DARI FILE LAIN DI SINI] */
+        .message { margin-top: 15px; padding: 10px; border-radius: 4px; display: none; font-weight: 500; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .loading { color: #007bff; text-align: center; }
+        .section { margin-bottom: 40px; padding: 20px; border: 1px solid #e9ecef; border-radius: 8px; }
+        input[type="text"] { width: 100%; padding: 10px; margin: 5px 0 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { padding: 10px 15px; margin-top: 10px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; }
+        button.primary { background-color: #28a745; color: white; }
+        button.danger { background-color: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="logo-container">
+                    <img src="https://i.ibb.co.com/PGnXwB7S/pusat-data-nilai.png" alt="Pusat Data Nilai Logo">
+                </div>
+                <h2>Manajemen Data Siswa</h2>
+                <h3>Kelas X Akuntansi dan Keuangan Lembaga</h3>
+            </div>
+            
+            <div class="nav">
+                <a href="<?= ScriptApp.getService().getUrl() ?>?page=upload">UPLOAD FILE</a>
+                <a href="<?= ScriptApp.getService().getUrl() ?>?page=review">REVIEW FILE</a>
+                <a href="<?= ScriptApp.getService().getUrl() ?>?page=manage">MANAJEMEN SISWA</a>
+            </div>
+
+            <div class="section">
+                <h3> ➕ Tambah Siswa Baru</h3>
+                <p style="color: #5a6268; font-size: 0.9em;">Siswa baru akan ditambahkan ke database (Sheet) dan folder Drive individu akan dibuat otomatis.</p>
+                <form id="addStudentForm">
+                    <label for="studentName">Nama Siswa Lengkap:</label>
+                    <input type="text" id="studentName" name="studentName" required placeholder="Contoh: YULISA SURIALE">
+                    
+                    <label for="studentClass">Kelas:</label>
+                    <input type="text" id="studentClass" name="studentClass" required placeholder="Contoh: X AKL 1">
+                    
+                    <button type="submit" class="primary" id="addBtn">Tambah Siswa</button>
+                </form>
+                <div id="addStatus" class="message"></div>
+            </div>
+
+            <div class="section">
+                <h3> ➖ Hapus Siswa</h3>
+                <p style="color: #5a6268; font-size: 0.9em;">**PERINGATAN:** Ini hanya menghapus dari database (Sheet), **TIDAK** menghapus folder Drive siswa.</p>
+                <form id="deleteStudentForm">
+                    <label for="delStudentName">Nama Siswa yang akan dihapus:</label>
+                    <input type="text" id="delStudentName" name="delStudentName" required placeholder="Contoh: YULISA SURIALE">
+                    
+                    <button type="submit" class="danger" id="deleteBtn">Hapus dari Database</button>
+                </form>
+                <div id="deleteStatus" class="message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('addStudentForm').addEventListener('submit', handleAddSubmit);
+        document.getElementById('deleteStudentForm').addEventListener('submit', handleDeleteSubmit);
+
+        // --- Fungsi Tambah Siswa ---
+        function handleAddSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            const statusDiv = document.getElementById('addStatus');
+            const button = document.getElementById('addBtn');
+            
+            statusDiv.className = 'message loading';
+            statusDiv.innerHTML = 'Memproses penambahan siswa...';
+            statusDiv.style.display = 'block';
+            button.disabled = true;
+
+            google.script.run
+                .withSuccessHandler(onAddSuccess)
+                .withFailureHandler(onAddFailure)
+                .tambahSiswa(form);
+        }
+
+        function onAddSuccess(result) {
+            const statusDiv = document.getElementById('addStatus');
+            const button = document.getElementById('addBtn');
+            statusDiv.className = result.success ? 'message success' : 'message error';
+            statusDiv.innerHTML = ` ${result.success ? '✅' : '❌'}  ${result.message}`;
+            statusDiv.style.display = 'block';
+            button.disabled = false;
+            if (result.success) {
+                document.getElementById('addStudentForm').reset();
+            }
+        }
+
+        function onAddFailure(error) {
+            const statusDiv = document.getElementById('addStatus');
+            const button = document.getElementById('addBtn');
+            statusDiv.className = 'message error';
+            statusDiv.innerHTML = ` ❌  **Gagal Tambah Siswa:** ${error.message}`;
+            statusDiv.style.display = 'block';
+            button.disabled = false;
+        }
+
+        // --- Fungsi Hapus Siswa ---
+        function handleDeleteSubmit(e) {
+            e.preventDefault();
+            const studentName = document.getElementById('delStudentName').value.trim();
+            if (!confirm(`Yakin ingin menghapus siswa ${studentName} dari database?`)) return;
+            
+            const statusDiv = document.getElementById('deleteStatus');
+            const button = document.getElementById('deleteBtn');
+            
+            statusDiv.className = 'message loading';
+            statusDiv.innerHTML = 'Memproses penghapusan...';
+            statusDiv.style.display = 'block';
+            button.disabled = true;
+            
+            google.script.run
+                .withSuccessHandler(onDeleteSuccess)
+                .withFailureHandler(onDeleteFailure)
+                .hapusSiswa(studentName);
+        }
+
+        function onDeleteSuccess(result) {
+            const statusDiv = document.getElementById('deleteStatus');
+            const button = document.getElementById('deleteBtn');
+            statusDiv.className = result.success ? 'message success' : 'message error';
+            statusDiv.innerHTML = ` ${result.success ? '✅' : '❌'}  ${result.message}`;
+            statusDiv.style.display = 'block';
+            button.disabled = false;
+            if (result.success) {
+                document.getElementById('deleteStudentForm').reset();
+            }
+        }
+
+        function onDeleteFailure(error) {
+            const statusDiv = document.getElementById('deleteStatus');
+            const button = document.getElementById('deleteBtn');
+            statusDiv.className = 'message error';
+            statusDiv.innerHTML = ` ❌  **Gagal Hapus Siswa:** ${error.message}`;
+            statusDiv.style.display = 'block';
+            button.disabled = false;
+        }
+    </script>
+</body>
+</html>

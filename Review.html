@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+/* Base Styles and Colors */
+:root {
+--primary-color: #007bff; /* Blue */
+--secondary-color: #28a745; /* Green */
+--accent-color: #5a6268;
+--bg-color: #f8f9fa;
+--card-bg: #ffffff;
+--border-color: #dee2e6;
+}
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+margin: 0;
+padding: 0;
+min-height: 100vh;
+background: linear-gradient(135deg, #e0f7fa 0%, #c8e6c9 100%);
+}
+.container {
+max-width: 900px;
+margin: 40px auto;
+padding: 20px;
+}
+.card {
+background: var(--card-bg);
+padding: 30px;
+border-radius: 10px;
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+margin-bottom: 20px;
+}
+
+/* Header/Logo */
+.header {
+text-align: center;
+padding-bottom: 20px;
+margin-bottom: 20px;
+border-bottom: 2px solid var(--border-color);
+}
+.logo-container img {
+max-width: 80px;
+height: auto;
+margin-bottom: 10px;
+border-radius: 5px;
+background: #ffffff;
+padding: 5px;
+}
+.header h2 {
+color: var(--primary-color);
+margin: 5px 0 2px 0;
+font-size: 1.8em;
+}
+.header h3 {
+color: var(--secondary-color);
+font-size: 1em;
+font-weight: 600;
+}
+/* Navigation */
+.nav {
+display: flex;
+justify-content: center;
+flex-wrap: wrap;
+margin-bottom: 25px;
+background-color: var(--primary-color);
+border-radius: 8px;
+padding: 8px;
+box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.nav a {
+padding: 8px 15px;
+text-decoration: none;
+color: white;
+font-weight: 600;
+transition: background-color 0.3s;
+border-radius: 6px;
+margin: 5px;
+}
+.nav a:hover {
+background-color: #0056b3;
+}
+/* Form/Select */
+label {
+font-weight: 600;
+display: block;
+margin-top: 15px;
+color: var(--accent-color);
+}
+select {
+width: 100%;
+padding: 12px;
+margin: 8px 0 20px 0;
+border: 1px solid var(--border-color);
+border-radius: 6px;
+box-sizing: border-box;
+transition: border-color 0.3s;
+font-size: 1em;
+}
+select:focus { border-color: var(--primary-color); outline: none; }
+
+/* Table Styles (Lanjutan) */
+.table-responsive {
+overflow-x: auto;
+-webkit-overflow-scrolling: touch;
+}
+table {
+width: 100%;
+border-collapse: collapse;
+margin-top: 20px;
+min-width: 600px;
+}
+table thead th {
+background-color: var(--primary-color);
+color: white;
+padding: 12px;
+text-align: left;
+font-size: 0.9em;
+}
+table tbody td {
+padding: 10px;
+border-bottom: 1px solid var(--border-color);
+vertical-align: middle;
+}
+table tbody tr:nth-child(even) {
+background-color: #f2f2f2;
+}
+.file-link {
+color: var(--primary-color);
+text-decoration: none;
+font-weight: 600;
+}
+.file-link:hover {
+text-decoration: underline;
+}
+
+/* Messages/Status */
+.message { margin-top: 25px; padding: 15px; border-radius: 6px; display: none; font-weight: 500; text-align: center; }
+.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+.loading { color: #007bff; }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<div class="header">
+<div class="logo-container">
+<img src="https://i.ibb.co.com/PGnXwB7S/pusat-data-nilai.png" alt="Pusat Data Nilai Logo">
+</div>
+<h2>Review File Siswa</h2>
+<h3>Kelas X Akuntansi dan Keuangan Lembaga</h3>
+</div>
+
+<div class="nav">
+<a href="<?= ScriptApp.getService().getUrl() ?>?page=upload">UPLOAD FILE</a>
+<a href="<?= ScriptApp.getService().getUrl() ?>?page=review">REVIEW FILE</a>
+<a href="<?= ScriptApp.getService().getUrl() ?>?page=manage">MANAJEMEN SISWA</a>
+</div>
+
+<div id="loading" class="message loading" style="display:block;">Memuat data siswa...</div>
+
+<label for="studentName">Pilih Nama Siswa untuk Melihat File:</label>
+<select id="studentName" onchange="handleStudentSelect()" style="display:none;">
+<option value="" disabled selected>Pilih salah satu siswa</option>
+</select>
+
+<div id="statusMessage" class="message success">Pilih nama siswa untuk melihat daftar file Rapor.</div>
+
+<div id="fileListContainer" class="table-responsive" style="display:none;">
+<h4>Daftar File Rapor</h4>
+<table id="fileTable">
+<thead>
+<tr>
+<th>Nama File</th>
+<th>Terakhir Diubah</th>
+<th>Link Drive</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', loadStudentDropdown);
+
+let studentData = []; // Untuk menyimpan data folder ID
+let ledgerFolderId = '16aw4C5qTwJmNZw_FQe1Vcnm-M1xqmjbk'; // Hardcode LEDGER ID (Ambil dari Code.gs, tapi lebih aman dilewatkan melalui GS)
+
+// 1. Memuat daftar siswa saat halaman dibuka
+function loadStudentDropdown() {
+google.script.run
+.withSuccessHandler(populateDropdown)
+.withFailureHandler(onLoadFailure)
+.getStudentData(); // Menggunakan getStudentData untuk mendapatkan nama dan folderId
+}
+
+function populateDropdown(data) {
+studentData = data; // Simpan data siswa global
+const select = document.getElementById('studentName');
+const loading = document.getElementById('loading');
+const statusDiv = document.getElementById('statusMessage');
+
+loading.style.display = 'none';
+select.style.display = 'block';
+
+select.innerHTML = '<option value="" disabled selected>Pilih salah satu siswa</option>';
+if (studentData.length === 0) {
+select.innerHTML += '<option value="" disabled>Tidak ada siswa ditemukan di database.</option>';
+statusDiv.innerHTML = '⚠️ Database siswa kosong.';
+statusDiv.className = 'message error';
+return;
+}
+studentData.forEach(student => {
+const option = document.createElement('option');
+option.value = student.name;
+option.textContent = `${student.name} (${student.class})`;
+select.appendChild(option);
+});
+statusDiv.style.display = 'block';
+}
+
+function onLoadFailure(error) {
+const loading = document.getElementById('loading');
+loading.className = 'message error';
+loading.innerHTML = ` ❌  Gagal memuat data siswa: ${error.message}`;
+}
+
+// 2. Menangani pemilihan siswa
+function handleStudentSelect() {
+const select = document.getElementById('studentName');
+const selectedName = select.value;
+const statusDiv = document.getElementById('statusMessage');
+const container = document.getElementById('fileListContainer');
+container.style.display = 'none';
+
+if (!selectedName) return;
+
+const targetStudent = studentData.find(s => s.name === selectedName);
+if (!targetStudent || !targetStudent.folderId) {
+statusDiv.className = 'message error';
+statusDiv.innerHTML = ` ❌ Folder siswa **${selectedName}** tidak ditemukan atau ID-nya kosong.`;
+statusDiv.style.display = 'block';
+return;
+}
+
+// Tampilkan status loading baru
+statusDiv.className = 'message loading';
+statusDiv.innerHTML = `🔎 Sedang mencari file Rapor di folder **${selectedName}**...`;
+statusDiv.style.display = 'block';
+
+google.script.run
+.withSuccessHandler(displayFiles)
+.withFailureHandler(onFileFetchFailure)
+.getFilesInFolder(targetStudent.folderId);
+}
+
+// 3. Menampilkan hasil
+function displayFiles(fileList) {
+const tbody = document.getElementById('fileTable').querySelector('tbody');
+const statusDiv = document.getElementById('statusMessage');
+const container = document.getElementById('fileListContainer');
+const studentName = document.getElementById('studentName').value;
+
+tbody.innerHTML = ''; // Bersihkan tabel lama
+
+if (!fileList || fileList.length === 0) {
+statusDiv.className = 'message success';
+statusDiv.innerHTML = `⚠️ Folder **${studentName}** kosong atau tidak ada file Rapor.`;
+container.style.display = 'none';
+return;
+}
+
+fileList.forEach(file => {
+const row = tbody.insertRow();
+row.insertCell().textContent = file.name;
+row.insertCell().textContent = file.lastUpdated;
+const linkCell = row.insertCell();
+const link = document.createElement('a');
+link.href = file.url;
+link.target = '_blank';
+link.textContent = 'Lihat File';
+link.className = 'file-link';
+linkCell.appendChild(link);
+});
+
+statusDiv.style.display = 'none'; // Sembunyikan pesan status saat file ditampilkan
+container.style.display = 'block';
+}
+
+function onFileFetchFailure(error) {
+const statusDiv = document.getElementById('statusMessage');
+const container = document.getElementById('fileListContainer');
+container.style.display = 'none';
+statusDiv.className = 'message error';
+statusDiv.innerHTML = ` ❌ Gagal mendapatkan daftar file: ${error.message}. Pastikan izin Google Drive sudah benar.`;
+statusDiv.style.display = 'block';
+}
+</script>
+</body>
+</html>

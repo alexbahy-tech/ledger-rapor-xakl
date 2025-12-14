@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+/* Base Styles and Colors */
+:root {
+--primary-color: #007bff; /* Blue */
+--secondary-color: #28a745; /* Green */
+--accent-color: #5a6268;
+--bg-color: #f8f9fa;
+--card-bg: #ffffff;
+--border-color: #dee2e6;
+}
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+margin: 0;
+padding: 0;
+min-height: 100vh;
+/* Attractive Gradient Background */
+background: linear-gradient(135deg, #e0f7fa 0%, #c8e6c9 100%);
+}
+.container {
+max-width: 900px;
+margin: 40px auto;
+padding: 20px;
+}
+.card {
+background: var(--card-bg);
+padding: 30px;
+border-radius: 10px;
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+margin-bottom: 20px;
+}
+
+/* Header/Logo */
+.header {
+text-align: center;
+padding-bottom: 40px;
+margin-bottom: 40px;
+border-bottom: 4px solid var(--border-color);
+}
+.logo-container img {
+max-width: 100px;
+height: auto;
+margin-bottom: 10px;
+border-radius: 5px;
+background: #ffffff; /* Latar belakang logo */
+padding: 5px;
+}
+.header h2 {
+color: var(--primary-color);
+margin: 5px 0 2px 0;
+font-size: 1.8em;
+}
+.header h3 {
+color: var(--secondary-color);
+font-size: 1em;
+font-weight: 600;
+}
+/* Navigation */
+.nav {
+display: flex;
+justify-content: center;
+flex-wrap: wrap;
+margin-bottom: 25px;
+background-color: var(--primary-color);
+border-radius: 8px;
+padding: 8px;
+box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.nav a {
+padding: 8px 15px;
+text-decoration: none;
+color: white;
+font-weight: 600;
+transition: background-color 0.3s;
+border-radius: 6px;
+margin: 5px;
+}
+.nav a:hover {
+background-color: #0056b3;
+}
+
+/* Form Elements */
+label {
+font-weight: 600;
+display: block;
+margin-top: 15px;
+color: var(--accent-color);
+}
+select, input[type="file"] {
+width: 100%;
+padding: 12px;
+margin: 8px 0 20px 0;
+border: 1px solid var(--border-color);
+border-radius: 6px;
+box-sizing: border-box;
+transition: border-color 0.3s;
+font-size: 1em;
+}
+select:focus { border-color: var(--primary-color); outline: none; }
+
+/* Buttons */
+button {
+padding: 12px 20px;
+margin-top: 15px;
+border: none;
+border-radius: 6px;
+cursor: pointer;
+width: 100%;
+font-size: 1em;
+transition: background-color 0.3s;
+font-weight: bold;
+background-color: var(--secondary-color);
+color: white;
+}
+button:hover { background-color: #218838; }
+/* Messages/Status */
+.message { margin-top: 25px; padding: 15px; border-radius: 6px; display: none; font-weight: 500; }
+.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+.loading { color: #007bff; text-align: center; }
+
+/* Specific styles for Radio Group */
+.radio-group {
+margin: 10px 0 20px 0;
+padding: 15px;
+border: 1px solid #e9ecef;
+border-radius: 6px;
+background-color: #f8f9fa;
+}
+.radio-group input[type="radio"] {
+margin-right: 5px;
+width: auto;
+}
+.radio-group label {
+display: inline-block;
+font-weight: normal;
+margin-right: 15px;
+}
+.radio-group label:first-of-type {
+font-weight: 600;
+display: block;
+margin-bottom: 5px;
+color: #343a40;
+}
+/* Mobile Adjustments */
+@media (max-width: 600px) {
+.container {
+margin: 20px 10px;
+padding: 10px;
+}
+.card {
+padding: 20px;
+}
+.header h2 {
+font-size: 1.5em;
+}
+.header h3 {
+font-size: 0.9em;
+}
+.nav a {
+flex-grow: 1;
+text-align: center;
+margin: 3px;
+}
+button {
+padding: 10px 15px;
+}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<div class="header">
+<div class="logo-container">
+<img src="https://i.ibb.co.com/PGnXwB7S/pusat-data-nilai.png" alt="Pusat Data Nilai Logo">
+</div>
+<h3>Kelas X Akuntansi dan Keuangan Lembaga</h3>
+</div>
+
+<div class="nav">
+<a href="<?= ScriptApp.getService().getUrl() ?>?page=upload">UPLOAD FILE</a>
+<a href="<?= ScriptApp.getService().getUrl() ?>?page=review">REVIEW FILE</a>
+<a href="<?= ScriptApp.getService().getUrl() ?>?page=manage">MANAJEMEN SISWA</a>
+</div>
+
+<div id="loading" class="message loading" style="display:block;">Memuat data siswa...</div>
+<form id="uploadForm" style="display:none;">
+
+<label for="studentName">Pilih Nama Siswa:</label>
+<select id="studentName" name="studentName" required>
+<option value="" disabled selected>Pilih salah satu siswa</option>
+</select>
+<div class="radio-group">
+<label>Jenis Dokumen:</label>
+<input type="radio" id="ledger" name="docType" value="ledger" required>
+<label for="ledger">Ledger (Folder Kelas)</label>
+<input type="radio" id="rapor" name="docType" value="rapor">
+<label for="rapor">Rapor (Folder Individu)</label>
+</div>
+<label for="myFile">Pilih File:</label>
+<input type="file" id="myFile" name="myFile" required>
+<button type="submit" id="submitBtn">UPLOAD SEKARANG</button>
+</form>
+<div id="statusMessage" class="message success">Siap mengupload file.</div>
+</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', loadStudentDropdown);
+document.getElementById('uploadForm').addEventListener('submit', handleFormSubmit);
+function loadStudentDropdown() {
+google.script.run
+.withSuccessHandler(populateDropdown)
+.withFailureHandler(onLoadFailure)
+.getStudentNamesForDropdown();
+}
+
+function populateDropdown(studentNames) {
+const select = document.getElementById('studentName');
+const loading = document.getElementById('loading');
+const form = document.getElementById('uploadForm');
+loading.style.display = 'none';
+form.style.display = 'block';
+
+select.innerHTML = '<option value="" disabled selected>Pilih salah satu siswa</option>';
+if (studentNames.length === 0) {
+select.innerHTML += '<option value="" disabled>Tidak ada siswa ditemukan di database.</option>';
+return;
+}
+studentNames.forEach(name => {
+const option = document.createElement('option');
+option.value = name;
+option.textContent = name;
+select.appendChild(option);
+});
+
+document.getElementById('statusMessage').style.display = 'block';
+}
+
+function onLoadFailure(error) {
+const loading = document.getElementById('loading');
+loading.className = 'message error';
+loading.innerHTML = ` ❌  Gagal memuat data siswa: ${error.message}`;
+}
+function handleFormSubmit(e) {
+e.preventDefault();
+const form = e.target;
+const statusDiv = document.getElementById('statusMessage');
+const button = document.getElementById('submitBtn');
+statusDiv.className = 'message loading';
+statusDiv.innerHTML = 'Memproses... Harap tunggu.';
+statusDiv.style.display = 'block';
+button.disabled = true;
+google.script.run
+.withSuccessHandler(onSuccess)
+.withFailureHandler(onFailure)
+.uploadFile(form);
+}
+function onSuccess(result) {
+const statusDiv = document.getElementById('statusMessage');
+const button = document.getElementById('submitBtn');
+statusDiv.className = 'message success';
+statusDiv.innerHTML = ` ✅  **Sukses!** File **${result.fileName}** telah diupload ke folder **${result.folderName}**.`;
+button.disabled = false;
+document.getElementById('uploadForm').reset();
+loadStudentDropdown();
+}
+function onFailure(error) {
+const statusDiv = document.getElementById('statusMessage');
+const button = document.getElementById('submitBtn');
+statusDiv.className = 'message error';
+statusDiv.innerHTML = ` ❌  **Gagal Upload:** ${error.message}`;
+button.disabled = false;
+}
+</script>
+</body>
+</html>
